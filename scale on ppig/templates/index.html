@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scaleon — AI Proposal Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <div class="stage">
+
+    <!-- LEFT: brand panel -->
+    <aside class="brand-panel" id="brandPanel">
+      <div class="particle-field" id="particleField"></div>
+      <div class="spotlight" id="spotlight"></div>
+
+      <div class="brand-panel-inner">
+        <div class="brand-mark">
+          <span class="logo-ring"></span>
+          <img src="{{ url_for('static', filename='logo.jpeg') }}" alt="Scaleon logo" class="brand-logo">
+          <span class="brand-word" id="brandWord">Scaleon</span>
+        </div>
+
+        <!-- signature arrow motif, echoes the logo, draws itself in -->
+        <svg class="arrow-motif" viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="goldGrad" x1="0" y1="200" x2="320" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#a9791b"/>
+              <stop offset="1" stop-color="#f3da8f"/>
+            </linearGradient>
+            <filter id="glowFilter" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="4" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+          <path class="arrow-track" d="M20 175 L 230 55" stroke="rgba(232,199,102,0.15)" stroke-width="3" stroke-linecap="round"/>
+          <path class="arrow-line" filter="url(#glowFilter)" d="M20 175 L 230 55" stroke="url(#goldGrad)" stroke-width="3" stroke-linecap="round"/>
+          <path class="arrow-head" filter="url(#glowFilter)" d="M195 40 L 235 53 L 222 93" stroke="url(#goldGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <circle class="arrow-landing" cx="230" cy="55" r="4" fill="#f3da8f"/>
+        </svg>
+
+        <div class="brand-foot">Scaleon &mdash; Growth, engineered.</div>
+      </div>
+    </aside>
+
+    <!-- RIGHT: form / loading / result -->
+    <main class="panel">
+
+      <!-- FORM VIEW -->
+      <section id="formView" class="view is-active">
+        <p class="eyebrow">New proposal</p>
+        <h2 class="panel-title">Let's build your pitch</h2>
+
+        <form id="proposalForm" novalidate>
+          <div class="field" style="--d:0">
+            <label for="client_name">Client's name</label>
+            <input type="text" id="client_name" name="client_name" placeholder="e.g. Rahul Mehta" required>
+          </div>
+
+          <div class="field" style="--d:1">
+            <label for="company_name">Client's company</label>
+            <input type="text" id="company_name" name="company_name" placeholder="e.g. Mehta Textiles Pvt Ltd" required>
+          </div>
+
+          <div class="field" style="--d:2">
+            <label for="industry">Industry</label>
+            <input type="text" id="industry" name="industry" placeholder="e.g. E-commerce, Manufacturing, Consulting" required>
+          </div>
+
+          <div class="field" style="--d:3">
+            <label for="project_brief">Project brief</label>
+            <textarea id="project_brief" name="project_brief" rows="4" placeholder="What do they need? e.g. A new website with online ordering and inventory tracking" required></textarea>
+          </div>
+
+          <div class="field-row">
+            <div class="field" style="--d:4">
+              <label for="budget">Budget range</label>
+              <input type="text" id="budget" name="budget" placeholder="e.g. 50,000 - 80,000 INR">
+            </div>
+            <div class="field" style="--d:5">
+              <label for="timeline">Timeline</label>
+              <input type="text" id="timeline" name="timeline" placeholder="e.g. 4-6 weeks">
+            </div>
+          </div>
+
+          <button type="submit" class="btn-generate" style="--d:6">
+            <span class="btn-label">Generate proposal</span>
+            <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M5 19L19 5M19 5H8M19 5V16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <p id="formError" class="form-error" hidden></p>
+        </form>
+      </section>
+
+      <!-- LOADING VIEW -->
+      <section id="loadingView" class="view">
+        <div class="loading-wrap">
+          <div class="loading-orb">
+            <div class="orbit-particle p1"></div>
+            <div class="orbit-particle p2"></div>
+            <div class="orbit-particle p3"></div>
+            <svg class="loading-arrow" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="goldGrad2" x1="0" y1="200" x2="200" y2="0" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stop-color="#a9791b"/>
+                  <stop offset="1" stop-color="#f3da8f"/>
+                </linearGradient>
+                <filter id="glowFilter2" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="3" result="blur"/>
+                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+              <circle class="progress-ring-bg" cx="100" cy="100" r="86" stroke="rgba(201,162,39,0.12)" stroke-width="2"/>
+              <circle id="progressRing" class="progress-ring" cx="100" cy="100" r="86" stroke="url(#goldGrad2)" stroke-width="2.5" stroke-linecap="round"/>
+              <path class="loading-track" d="M45 145 L 145 55" stroke="rgba(201,162,39,0.18)" stroke-width="4" stroke-linecap="round"/>
+              <path class="loading-line" filter="url(#glowFilter2)" d="M45 145 L 145 55" stroke="url(#goldGrad2)" stroke-width="4" stroke-linecap="round"/>
+              <path class="loading-head" filter="url(#glowFilter2)" d="M118 48 L 150 53 L 140 85" stroke="url(#goldGrad2)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+          </div>
+          <p id="loadingStatus" class="loading-status">Reading the brief&hellip;</p>
+          <p id="loadingPercent" class="loading-percent">0%</p>
+        </div>
+      </section>
+
+      <!-- RESULT VIEW -->
+      <section id="resultView" class="view">
+        <div class="badge-wrap">
+          <div class="badge-glow-ring"></div>
+          <div class="result-badge" id="resultBadge">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M5 13l4 4L19 7" stroke="#0b0b12" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="confetti-burst" id="confettiBurst"></div>
+        </div>
+        <p class="eyebrow result-stagger" style="--d:0">Ready to send</p>
+        <h2 class="panel-title result-stagger" style="--d:1">Your proposal is ready</h2>
+
+        <div class="action-row result-stagger" style="--d:2">
+          <a id="downloadBtn" class="btn-download" href="#" download>
+            <span>Download PDF</span>
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 4V16M12 16L7 11M12 16L17 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M5 20H19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </a>
+
+          <button id="listenBtn" class="btn-listen" type="button">
+            <svg id="listenIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4 9v6h4l5 5V4L8 9H4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M16.5 8.5a5 5 0 010 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M19 6a9 9 0 010 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span id="listenLabel">Listen to proposal</span>
+          </button>
+        </div>
+
+        <div class="preview result-stagger" style="--d:3">
+          <pre id="proposalPreview"></pre>
+        </div>
+
+        <button id="newProposalBtn" class="btn-ghost result-stagger" style="--d:4">Start another proposal</button>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
